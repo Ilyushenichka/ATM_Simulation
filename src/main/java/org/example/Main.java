@@ -4,61 +4,68 @@ public class Main {
     public static void main(String[] args) {
         java.util.Scanner scanner = new java.util.Scanner(System.in);
 
-        System.out.println("=== ATM Simulation ===");
-        System.out.print("Enter account id: ");
-        int id = readInt(scanner);
-        System.out.print("Enter initial balance: ");
-        double balance = readDouble(scanner);
-        Account account = new Account(id, balance);
+        // ДЕМО по первому требованию ТЗ
+        System.out.println("=== Демо по ТЗ: один счет ===");
+        Account.setAnnualInterestRate(6.5);
+        Account demo = new Account(1155, 300_000);
+        System.out.println("Создан счет c ID=1155, балансом 300000.00 руб., годовой ставкой 6.5%.");
+        try {
+            demo.withdraw(16_500);
+            demo.deposit(50_000);
+        } catch (IllegalArgumentException e) {
+            // на всякий случай, но по ТЗ суммы корректные
+        }
+        System.out.printf("Баланс: %.2f руб.%n", demo.getBalance());
+        System.out.printf("Ежемесячные проценты: %.2f руб.%n", demo.getMonthlyInterest());
+        System.out.println("Дата создания счета: " + demo.getDateCreated());
 
-        System.out.print("Set annual interest rate (percent, e.g., 4.5): ");
-        Account.setAnnualInterestRate(readDouble(scanner));
-
-        boolean running = true;
-        while (running) {
-            System.out.println();
-            System.out.println("1) Balance");
-            System.out.println("2) Deposit");
-            System.out.println("3) Withdraw");
-            System.out.println("4) Monthly interest");
-            System.out.println("5) Account created date");
-            System.out.println("0) Exit");
-            System.out.print("Choose: ");
-            int choice = readInt(scanner);
-            try {
-                switch (choice) {
-                    case 1:
-                        System.out.printf("Balance: %.2f%n", account.getBalance());
-                        break;
-                    case 2:
-                        System.out.print("Amount to deposit: ");
-                        account.deposit(readDouble(scanner));
-                        System.out.println("Deposited.");
-                        break;
-                    case 3:
-                        System.out.print("Amount to withdraw: ");
-                        account.withdraw(readDouble(scanner));
-                        System.out.println("Withdrawn.");
-                        break;
-                    case 4:
-                        System.out.printf("Monthly interest: %.2f%n", account.getMonthlyInterest());
-                        break;
-                    case 5:
-                        System.out.println("Created: " + account.getDateCreated());
-                        break;
-                    case 0:
-                        running = false;
-                        break;
-                    default:
-                        System.out.println("Unknown option");
-                }
-            } catch (IllegalArgumentException ex) {
-                System.out.println("Error: " + ex.getMessage());
-            }
+        // Режим банкомата с 10 счетами
+        System.out.println();
+        System.out.println("=== Банкомат: 10 счетов (ID 0..9) ===");
+        Account[] accounts = new Account[10];
+        for (int i = 0; i < accounts.length; i++) {
+            accounts[i] = new Account(i, 10_000);
         }
 
-        System.out.println("Goodbye!");
-        scanner.close();
+        while (true) {
+            int id = promptForId(scanner);
+            Account current = accounts[id];
+            boolean inMenu = true;
+            while (inMenu) {
+                System.out.println();
+                System.out.println("Главное меню для счета ID " + id + ":");
+                System.out.println("1) Показать баланс");
+                System.out.println("2) Снять со счета");
+                System.out.println("3) Внести на счет");
+                System.out.println("4) Выход в выбор ID");
+                System.out.print("Выберите пункт: ");
+                int choice = readInt(scanner);
+                try {
+                    switch (choice) {
+                        case 1:
+                            System.out.printf("Текущий баланс: %.2f руб.%n", current.getBalance());
+                            break;
+                        case 2:
+                            System.out.print("Сумма для снятия: ");
+                            current.withdraw(readDouble(scanner));
+                            System.out.println("Операция выполнена: снятие успешно.");
+                            break;
+                        case 3:
+                            System.out.print("Сумма для внесения: ");
+                            current.deposit(readDouble(scanner));
+                            System.out.println("Операция выполнена: пополнение успешно.");
+                            break;
+                        case 4:
+                            inMenu = false;
+                            break;
+                        default:
+                            System.out.println("Неизвестный пункт меню.");
+                    }
+                } catch (IllegalArgumentException ex) {
+                    System.out.println("Ошибка: " + ex.getMessage());
+                }
+            }
+        }
     }
 
     private static int readInt(java.util.Scanner scanner) {
@@ -66,7 +73,7 @@ public class Main {
             try {
                 return Integer.parseInt(scanner.nextLine().trim());
             } catch (NumberFormatException e) {
-                System.out.print("Enter a valid integer: ");
+                System.out.print("Введите корректное целое число: ");
             }
         }
     }
@@ -76,8 +83,19 @@ public class Main {
             try {
                 return Double.parseDouble(scanner.nextLine().trim());
             } catch (NumberFormatException e) {
-                System.out.print("Enter a valid number: ");
+                System.out.print("Введите корректное число: ");
             }
+        }
+    }
+
+    private static int promptForId(java.util.Scanner scanner) {
+        while (true) {
+            System.out.print("Введите ID счета (0..9): ");
+            int id = readInt(scanner);
+            if (id >= 0 && id <= 9) {
+                return id;
+            }
+            System.out.println("Некорректный ID. Повторите ввод.");
         }
     }
 }
