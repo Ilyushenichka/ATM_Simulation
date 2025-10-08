@@ -3,10 +3,10 @@ package org.example;
 import java.util.Date;
 
 public class Account {
-    private int id; // account identifier
-    private double balance; // account balance
-    private static double annualInterestRate; // same for all accounts, in percent (e.g., 4.5)
-    private final Date dateCreated; // creation date
+    private int id;
+    private double balance;
+    private static double annualInterestRate;
+    private final Date dateCreated;
 
     public Account() {
         this.id = 0;
@@ -55,17 +55,17 @@ public class Account {
 
     public void withdraw(double amount) {
         if (amount <= 0) {
-            throw new IllegalArgumentException("Withdrawal amount must be positive");
+            throw new IllegalArgumentException("Сумма снятия должна быть положительной");
         }
         if (amount > balance) {
-            throw new IllegalArgumentException("Insufficient funds");
+            throw new IllegalArgumentException("Недостаточно средств на счете");
         }
         balance -= amount;
     }
 
     public void deposit(double amount) {
         if (amount <= 0) {
-            throw new IllegalArgumentException("Deposit amount must be positive");
+            throw new IllegalArgumentException("Сумма пополнения должна быть положительной");
         }
         balance += amount;
     }
